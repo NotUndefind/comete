@@ -1,0 +1,12 @@
+[package]
+name = "comete-watcher"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+notify.workspace = true
+plist.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
