@@ -2,7 +2,7 @@
 
 use crate::{icons, paths, pending, watcher_agent};
 use comete_core::{
-    apps, history, leftovers, process, remove, settings, toolkit, App, HistoryEntry, Leftover,
+    apps, history, leftovers, process, remove, settings, storage, toolkit, App, HistoryEntry, Leftover,
     RemoveMode, RemoveReport, ScanItem, Settings, Tool,
 };
 use std::path::{Path, PathBuf};
@@ -129,6 +129,21 @@ fn log_history(title: String, bundle_id: Option<String>, mode: RemoveMode, repor
     let _ = history::append(&paths::history_file(&paths::home()), entry);
 }
 
+/// Progression envoyée à l'interface pendant une suppression.
+#[derive(Clone, serde::Serialize)]
+struct RemoveProgress {
+    done: usize,
+    total: usize,
+}
+
+fn remove_with_progress(app: &tauri::AppHandle, targets: &[PathBuf], mode: RemoveMode, home: &Path) -> RemoveReport {
+    use tauri::Emitter;
+    let _ = app.emit("remove-progress", RemoveProgress { done: 0, total: targets.len() });
+    remove::remove_paths_with(targets, mode, home, |done, total| {
+        let _ = app.emit("remove-progress", RemoveProgress { done, total });
+    })
+}
+
 #[tauri::command]
 pub async fn uninstall(
     app: tauri::AppHandle,
@@ -146,7 +161,7 @@ pub async fn uninstall(
         if !in_trash && app_path.exists() {
             targets.insert(0, app_path);
         }
-        let report = remove::remove_paths(&targets, mode, &home);
+        let report = remove_with_progress(&app, &targets, mode, &home);
         log_history(name, bundle_id, mode, &report);
         done_feedback(&report);
         // Réglage "Quitter Comète après une désinstallation complète".
@@ -178,9 +193,14 @@ pub async fn scan_tool(tool: Tool, state: tauri::State<'_, AppState>) -> Res<Vec
 }
 
 #[tauri::command]
-pub async fn remove_items(title: String, paths: Vec<PathBuf>, mode: RemoveMode) -> Res<RemoveReport> {
+pub async fn remove_items(
+    app: tauri::AppHandle,
+    title: String,
+    paths: Vec<PathBuf>,
+    mode: RemoveMode,
+) -> Res<RemoveReport> {
     blocking(move || {
-        let report = remove::remove_paths(&paths, mode, &paths::home());
+        let report = remove_with_progress(&app, &paths, mode, &paths::home());
         log_history(title, None, mode, &report);
         done_feedback(&report);
         report
@@ -196,6 +216,29 @@ pub async fn remove_with_admin(paths: Vec<PathBuf>) -> Res<RemoveReport> {
         report
     })
     .await
+}
+
+#[tauri::command]
+pub fn disk_overview() -> Option<storage::DiskInfo> {
+    storage::disk_info()
+}
+
+#[tauri::command]
+pub fn storage_categories() -> Vec<storage::StorageCategory> {
+    storage::categories(&paths::home(), Path::new("/"))
+}
+
+/// Mesure une catégorie (peut prendre plusieurs secondes : appelée en parallèle par l'UI).
+#[tauri::command]
+pub async fn storage_measure(id: String) -> Res<storage::CategoryUsage> {
+    blocking(move || {
+        storage::categories(&paths::home(), Path::new("/"))
+            .into_iter()
+            .find(|c| c.id == id)
+            .map(|c| storage::measure(&c, 8))
+            .ok_or_else(|| format!("catégorie inconnue : {id}"))
+    })
+    .await?
 }
 
 #[tauri::command]

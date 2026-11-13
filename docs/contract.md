@@ -25,11 +25,18 @@ Les arguments sont en camelCase côté JS.
 | `open_disk_access_settings` | – | `null` |
 | `set_watcher` | `{ enabled }` | `boolean` (état effectif) |
 | `pending_trashed` | – | `string[]` (apps mises à la corbeille détectées par le Watcher, vidé après lecture) |
+| `disk_overview` | – | `{ name, total, available } \| null` (disque de démarrage, octets) |
+| `storage_categories` | – | `{ id, label, paths: string[] }[]` (ordre d'affichage, sans chevauchement) |
+| `storage_measure` | `{ id }` | `{ id, size, count, top: { path, name, size }[] }` (8 plus gros éléments ; peut prendre plusieurs secondes) |
 
-Événement émis : `trashed-app` → payload `{ path: string, name: string }`.
+Événements émis :
+- `trashed-app` → `{ path: string, name: string }`
+- `remove-progress` → `{ done: number, total: number }` (pendant `uninstall` et `remove_items`, d'abord `done: 0`)
+
+Tailles de `storage_*` = place réellement occupée (blocs alloués). « Système et autres » = `total - available - somme des catégories`.
 
 Valeurs d'enum : `AppSource` = `appStore|apple|utility|user|other`,
 `LeftoverKind` = `supportFiles|caches|preferences|containers|logs|launchAgents|savedState|plugins|receipts|importantFiles|other`,
-`Tool` = `unusedApps|remains|caches|logs|browsers|installationFiles|mailDownloads|screenshots|unwantedFiles|xcodeJunk`,
+`Tool` = `unusedApps|remains|caches|logs|browsers|installationFiles|unwantedFiles`,
 `FileCategory` = `archives|audios|movies|pictures|documents|executables|packages|other`,
 `RemoveMode` = `trash|permanent`.

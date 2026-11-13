@@ -7,6 +7,7 @@ import { mountSidebar } from './views/sidebar.js';
 import { mountApps, loadApps, appRoute } from './views/apps.js';
 import { mountDetail } from './views/detail.js';
 import { mountTool } from './views/tool.js';
+import { mountStorage } from './views/storage.js';
 import { mountHistory } from './views/history.js';
 import { mountSettings } from './views/settings.js';
 
@@ -29,6 +30,7 @@ function parse(hash) {
   if (path === '/apps') return { name: 'apps', path, params: {} };
   if ((m = path.match(/^\/apps\/(.+)$/))) return { name: 'detail', path, params: { path: decodeURIComponent(m[1]) } };
   if ((m = path.match(/^\/tool\/(\w+)$/))) return { name: 'tool', path, params: { tool: m[1] } };
+  if (path === '/storage') return { name: 'storage', path, params: {} };
   if (path === '/history') return { name: 'history', path, params: {} };
   if (path === '/settings') return { name: 'settings', path, params: {} };
   return { name: 'apps', path: '/apps', params: {} };
@@ -52,6 +54,7 @@ function route() {
     case 'apps': instance = mountApps(viewEl, {}); break;
     case 'detail': instance = split ? mountApps(viewEl, r.params) : mountDetailView(r.params.path); break;
     case 'tool': instance = mountTool(viewEl, r.params); break;
+    case 'storage': instance = mountStorage(viewEl); break;
     case 'history': instance = mountHistory(viewEl); break;
     case 'settings': instance = mountSettings(viewEl); break;
   }

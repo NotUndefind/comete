@@ -66,6 +66,9 @@ pub fn run() {
             commands::open_disk_access_settings,
             commands::set_watcher,
             commands::pending_trashed,
+            commands::disk_overview,
+            commands::storage_categories,
+            commands::storage_measure,
         ])
         .run(tauri::generate_context!())
         .expect("erreur au lancement de Comète");

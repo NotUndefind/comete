@@ -12,6 +12,7 @@ pub mod model;
 pub mod process;
 pub mod remove;
 pub mod settings;
+pub mod storage;
 pub mod toolkit;
 
 pub use model::*;

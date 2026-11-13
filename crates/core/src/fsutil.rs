@@ -21,6 +21,22 @@ pub fn size_of(path: &Path) -> u64 {
         .sum()
 }
 
+/// Place réellement occupée sur le disque (blocs alloués), récursif, sans suivre les liens.
+pub fn allocated_size_of(path: &Path) -> u64 {
+    use std::os::unix::fs::MetadataExt;
+    let Ok(meta) = fs::symlink_metadata(path) else { return 0 };
+    if !meta.is_dir() {
+        return meta.blocks() * 512;
+    }
+    WalkDir::new(path)
+        .follow_links(false)
+        .into_iter()
+        .filter_map(Result::ok)
+        .filter_map(|e| e.metadata().ok())
+        .map(|m| m.blocks() * 512)
+        .sum()
+}
+
 /// Date de modification en secondes UNIX.
 pub fn modified_secs(path: &Path) -> Option<i64> {
     let t = fs::symlink_metadata(path).ok()?.modified().ok()?;
@@ -60,6 +76,16 @@ mod tests {
         assert_eq!(size_of(&d.path().join("a")), 15);
         assert_eq!(size_of(&d.path().join("a/x")), 10);
         assert_eq!(size_of(&d.path().join("missing")), 0);
+    }
+
+    #[test]
+    fn allocated_size_counts_blocks() {
+        let d = tempfile::tempdir().unwrap();
+        fs::write(d.path().join("f"), vec![1u8; 10]).unwrap();
+        // 10 octets occupent au moins un bloc
+        assert!(allocated_size_of(&d.path().join("f")) >= 10);
+        assert!(allocated_size_of(d.path()) >= allocated_size_of(&d.path().join("f")));
+        assert_eq!(allocated_size_of(&d.path().join("missing")), 0);
     }
 
     #[test]

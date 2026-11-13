@@ -216,6 +216,39 @@ function sizeOfPath(p) {
   return sized(p, 1e5, 5e7);
 }
 
+// ---------- Stockage ----------
+const STORAGE = [
+  { id: 'applications', label: 'Applications', paths: ['/Applications'], size: 61.4e9, count: 118, top: [
+    ['Xcode.app', 'Applications', 11.8e9], ['Final Cut Pro.app', 'Applications', 6.1e9], ['Docker.app', 'Applications', 1.94e9],
+    ['Visual Studio Code.app', 'Applications', 612e6], ['Pixelmator Pro.app', 'Applications', 640e6], ['Pages.app', 'Applications', 562e6],
+    ['Slack.app', 'Applications', 512e6], ['Figma.app', 'Applications', 421e6]].sort((a, b) => b[2] - a[2]) },
+  { id: 'documents', label: 'Documents', paths: [`${HOME}/Documents`, `${HOME}/Desktop`], size: 24.7e9, count: 4312, top: [
+    ['Sauvegarde-2024.zip', 'Documents', 3.1e9], ['Montage-final.mov', 'Documents', 2.4e9], ['Archive-comptabilité.zip', 'Documents/Admin', 1.3e9],
+    ['Rushes-tournage.mp4', 'Desktop', 1.1e9], ['Mémoire-thèse.pdf', 'Documents/Études', 420e6], ['Maquettes-v3.sketch', 'Documents/Projets', 318e6],
+    ['Rapport-annuel.pdf', 'Documents', 160e6], ['Présentation.key', 'Documents/Projets', 96e6]] },
+  { id: 'downloads', label: 'Téléchargements', paths: [`${HOME}/Downloads`], size: 18.3e9, count: 641, top: [
+    ['Ubuntu-24.04.iso', 'Downloads', 6.1e9], ['Install-Logic.pkg', 'Downloads', 1.3e9], ['Docker.dmg', 'Downloads', 612e6],
+    ['Projet-photo.tar.gz', 'Downloads', 890e6], ['Figma.dmg', 'Downloads', 198e6], ['Zoom.pkg', 'Downloads', 92e6],
+    ['Python-3.13.pkg', 'Downloads', 64e6], ['VLC-3.0.21.dmg', 'Downloads', 58e6]].sort((a, b) => b[2] - a[2]) },
+  { id: 'media', label: 'Photos et médias', paths: [`${HOME}/Pictures`, `${HOME}/Movies`, `${HOME}/Music`], size: 47.2e9, count: 26840, top: [
+    ['Photothèque.photoslibrary', 'Pictures', 31.6e9], ['Séance-studio.fcpbundle', 'Movies', 5.4e9], ['Bibliothèque Musique', 'Music/Music', 4.2e9],
+    ['Voyage-Japon.mov', 'Movies', 1.9e9], ['Album-live.flac', 'Music', 680e6], ['Panorama.tiff', 'Pictures', 410e6],
+    ['Capture-bureau.mov', 'Movies', 286e6], ['Pochette.psd', 'Pictures', 142e6]] },
+  { id: 'developer', label: 'Développement', paths: [`${HOME}/Library/Developer`, `${HOME}/dev`], size: 38.5e9, count: 92310, top: [
+    ['DerivedData', 'Library/Developer/Xcode', 14.2e9], ['iOS 18.0', 'Library/Developer/Xcode/iOS DeviceSupport', 4.3e9], ['iOS 17.5', 'Library/Developer/Xcode/iOS DeviceSupport', 4.1e9],
+    ['Archives', 'Library/Developer/Xcode', 3.4e9], ['CoreSimulator', 'Library/Developer', 2.7e9], ['node_modules', 'dev/comete-web', 1.6e9],
+    ['target', 'dev/comete', 1.2e9], ['.venv', 'dev/ml-notes', 880e6]] },
+  { id: 'caches', label: 'Caches', paths: [`${HOME}/Library/Caches`], size: 14.8e9, count: 1894, top: [
+    ['Homebrew', 'Library/Caches', 2.1e9], ['Spotify', 'Library/Caches', 1.42e9], ['npm', 'Library/Caches', 1.06e9],
+    ['Google', 'Library/Caches', 820e6], ['pip', 'Library/Caches', 512e6], ['Slack', 'Library/Caches', 264e6],
+    ['Figma', 'Library/Caches', 188e6], ['com.apple.Safari', 'Library/Caches', 96e6]] },
+  { id: 'mail', label: 'Mail', paths: [`${HOME}/Library/Mail`], size: 6.2e9, count: 48120, top: [
+    ['V10', 'Library/Mail', 5.8e9], ['Envelope Index', 'Library/Mail/V10/MailData', 210e6], ['Pièces jointes', 'Library/Containers/com.apple.mail', 148e6],
+    ['Signatures', 'Library/Mail/V10/MailData', 38e6]] },
+  { id: 'trash', label: 'Corbeille', paths: [`${HOME}/.Trash`], size: 3.4e9, count: 27, top: [
+    ['Spotify.app', '.Trash', 398e6], ['Ancien-projet.zip', '.Trash', 1.8e9], ['Capture d’écran 4.png', '.Trash', 3.2e6]].sort((a, b) => b[2] - a[2]) },
+];
+
 export async function invoke(cmd, args) {
   switch (cmd) {
     case 'get_settings': await wait(20); return { ...settings };
@@ -265,6 +298,14 @@ export async function invoke(cmd, args) {
     case 'open_disk_access_settings': console.info('[mock] Ouverture des Réglages'); return null;
     case 'set_watcher': settings.watcher = !!args.enabled; return settings.watcher;
     case 'pending_trashed': return q.get('trashed') === '1' ? [`${HOME}/.Trash/Spotify.app`] : [];
+    case 'disk_overview': await wait(120); return { name: 'Macintosh HD', total: 494e9, available: 182e9 };
+    case 'storage_categories': await wait(80); return STORAGE.map(({ id, label, paths }) => ({ id, label, paths }));
+    case 'storage_measure': {
+      await wait(300 + Math.random() * 1200);
+      const c = STORAGE.find((x) => x.id === args.id);
+      if (!c) throw new Error('catégorie inconnue');
+      return { id: c.id, size: c.size, count: c.count, top: c.top.map(([name, dir, size]) => ({ path: `${HOME}/${dir}/${name}`, name, size })) };
+    }
     default: throw new Error(`[mock] commande inconnue : ${cmd}`);
   }
 }

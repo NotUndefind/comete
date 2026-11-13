@@ -1,6 +1,7 @@
 // Barre latérale : navigation + badges de taille du ToolKit.
 
-import { state, on, toolTotal } from '../store.js';
+import { state, on, emit, toolTotal } from '../store.js';
+import { api } from '../api.js';
 import { TOOLS } from '../tools.js';
 import { formatSize, formatNumber } from '../format.js';
 import { h } from '../ui.js';
@@ -19,6 +20,9 @@ export function mountSidebar(nav) {
       h('p', { class: 'nav-heading', id: 'nav-h-uninstall' }, 'Désinstaller'),
       h('div', { role: 'list', 'aria-labelledby': 'nav-h-uninstall' }, item('#/apps', 'apps', 'Applications', 'apps'))),
     h('div', { class: 'nav-section' },
+      h('p', { class: 'nav-heading', id: 'nav-h-disk' }, 'Disque'),
+      h('div', { role: 'list', 'aria-labelledby': 'nav-h-disk' }, item('#/storage', 'storage', 'Stockage', 'storage'))),
+    h('div', { class: 'nav-section' },
       h('p', { class: 'nav-heading', id: 'nav-h-toolkit' }, 'ToolKit'),
       h('div', { role: 'list', 'aria-labelledby': 'nav-h-toolkit' },
         TOOLS.map((t) => item(`#/tool/${t.id}`, t.id, t.title, `tool:${t.id}`)))),
@@ -31,7 +35,8 @@ export function mountSidebar(nav) {
       const key = a.dataset.badge;
       const badge = a.querySelector('.nav-badge');
       let text = '';
-      if (key === 'apps' && state.appsLoaded) text = formatNumber(state.apps.length);
+      if (key === 'storage') { if (state.disk) text = `${formatSize(state.disk.available)} libres`; }
+      else if (key === 'apps' && state.appsLoaded) text = formatNumber(state.apps.length);
       else if (key.startsWith('tool:')) {
         const tool = key.slice(5);
         if (state.tools[tool]?.status === 'scanning') text = '…';
@@ -45,6 +50,8 @@ export function mountSidebar(nav) {
   };
   on('apps-loaded', updateBadges);
   on('tools-changed', updateBadges);
+  on('storage-overview', updateBadges);
+  if (!state.disk) api.diskOverview().then((o) => { if (o) { state.disk = o; emit('storage-overview', o); } }).catch(() => {});
   updateBadges();
 
   return {

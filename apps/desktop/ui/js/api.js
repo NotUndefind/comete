@@ -42,4 +42,7 @@ export const api = {
   openDiskAccessSettings: () => invoke('open_disk_access_settings'),
   setWatcher: (enabled) => invoke('set_watcher', { enabled }),
   pendingTrashed: () => invoke('pending_trashed'),
+  diskOverview: () => invoke('disk_overview'),
+  storageCategories: () => invoke('storage_categories'),
+  storageMeasure: (id) => invoke('storage_measure', { id }),
 };
