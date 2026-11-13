@@ -21,7 +21,8 @@
 - **Droits administrateur** : les fichiers système (`/Library`…) sont repérés et supprimés avec ton mot de passe.
 - **Glisser-déposer** d'un `.app` pour le désinstaller.
 - **Watcher** : quand tu mets une app à la corbeille dans le Finder, Comète s'ouvre et propose de supprimer ses restes.
-- **ToolKit**, 10 outils de nettoyage :
+- **Stockage** : la place occupée sur le disque, catégorie par catégorie (Applications, Documents, Téléchargements, données des apps, caches…), avec les plus gros éléments de chacune.
+- **ToolKit**, 7 outils de nettoyage :
 
   | Outil | Ce qu'il trouve |
   |---|---|
@@ -31,10 +32,7 @@
   | Journaux | Logs et rapports de plantage |
   | Navigateurs | Caches de Safari, Chrome, Firefox, Edge, Opera, Brave, Arc (jamais les cookies ni l'historique) |
   | Fichiers d'installation | `.dmg`, `.pkg`, `.xip` oubliés |
-  | Pièces jointes Mail | Fichiers téléchargés par Mail |
-  | Captures d'écran | Captures et enregistrements d'écran |
   | Fichiers volumineux | Gros fichiers, filtrés par type et par date |
-  | Déchets Xcode | DerivedData, archives, DeviceSupport, simulateurs |
 
 - **Historique** de tout ce qui a été supprimé, et l'espace libéré.
 - **Thème clair et sombre**, vue simple ou partagée.
@@ -49,6 +47,10 @@
     <td align="center">Watcher : app mise à la corbeille</td>
   </tr>
 </table>
+
+<p align="center">
+  <img src="docs/screenshots/readme/05-stockage.png" width="820" alt="Vue Stockage : répartition de l'espace disque">
+</p>
 
 <p align="center">
   <img src="docs/screenshots/readme/04-historique.png" width="620" alt="Historique des suppressions">
