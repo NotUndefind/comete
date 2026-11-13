@@ -1,6 +1,6 @@
 // Flux partagés : confirmation de suppression, écran de résultat, désinstallation en série.
 
-import { api } from './api.js';
+import { api, listen } from './api.js';
 import { state, emit } from './store.js';
 import { formatSize, formatCount, splitPath } from './format.js';
 import { h, fill, button, openSheet, modeChooser, spinner, appIcon, svgIcon } from './ui.js';
@@ -22,6 +22,62 @@ export function confirmRemoval({ title, lead, total, count, actionLabel = 'Suppr
       chooser.el,
       h('div', { class: 'sheet-actions' },
         button('Annuler', { onClick: () => close(null) }), go));
+  }, { label: title });
+}
+
+/**
+ * Écran « suppression en cours » : étoile animée, barre qui suit l'événement
+ * `remove-progress`. Attendre `ready` avant de lancer la suppression pour ne rien rater.
+ */
+export function progressView({ title, count, size }) {
+  const fillEl = h('span');
+  const bar = h('div', { class: 'progress-bar is-indeterminate', role: 'progressbar',
+    'aria-label': title, 'aria-valuemin': '0', 'aria-valuemax': String(count || 0), 'aria-valuenow': '0' }, fillEl);
+  const counter = h('span', { class: 'num' }, count ? `0 sur ${count}` : '');
+  const el = h('div', { class: 'removing', 'aria-busy': 'true' },
+    h('span', { class: 'removing-mark', 'aria-hidden': 'true' }, h('span', { class: 'removing-star' })),
+    h('h2', { class: 'removing-title' }, title),
+    h('p', { class: 'removing-sub' }, size ? h('span', { class: 'num' }, formatSize(size)) : null, size && count ? ' · ' : null, counter),
+    bar,
+    h('p', { class: 'removing-hint' }, 'Ne quittez pas Comète pendant la suppression.'));
+  let unlisten = null;
+  const ready = listen('remove-progress', ({ payload }) => {
+    const { done = 0, total = count } = payload || {};
+    if (!total) return;
+    bar.classList.toggle('is-indeterminate', done === 0);
+    fillEl.style.width = `${Math.round((done / total) * 100)}%`;
+    bar.setAttribute('aria-valuemax', String(total));
+    bar.setAttribute('aria-valuenow', String(done));
+    counter.textContent = `${done} sur ${total}`;
+  }).then((u) => { unlisten = u; }).catch(() => {});
+  return { el, ready, stop: () => { try { unlisten?.(); } catch { /* déjà arrêté */ } } };
+}
+
+/** Exécute `task` en garantissant une durée minimale (évite un écran de progression qui clignote). */
+export async function atLeast(task, ms = 700) {
+  const [r] = await Promise.all([task(), new Promise((res) => setTimeout(res, ms))]);
+  return r;
+}
+
+/** Ouvre une feuille verrouillée avec la progression, exécute `task`, puis affiche le résultat dans la même feuille. */
+export function removeWithProgress({ title, count, size, task, resultTitle }) {
+  return openSheet((close, dlg) => {
+    dlg.dataset.locked = '1';
+    const body = h('div', { class: 'sheet-body sheet-body--progress' });
+    const prog = progressView({ title, count, size });
+    body.append(prog.el);
+    (async () => {
+      await prog.ready;
+      let report;
+      try { report = await atLeast(task); }
+      catch (err) { report = { removed: [], failed: [{ path: '', reason: String(err), needsAdmin: false }], freed: 0 }; }
+      prog.stop();
+      delete dlg.dataset.locked;
+      body.classList.remove('sheet-body--progress');
+      body.replaceChildren(resultView({ title: resultTitle(report), report, compact: true, onDone: () => close(report) }));
+      body.querySelector('.result-actions .btn')?.focus();
+    })();
+    return body;
   }, { label: title });
 }
 
@@ -99,7 +155,9 @@ export async function uninstallMany(apps) {
       dlg.dataset.locked = '1';
       const bar = h('div', { class: 'progress-bar' }, h('span', { style: 'width:0%' }));
       const label = h('p', { class: 'progress-label' });
-      body.replaceChildren(h('h2', { class: 'sheet-title' }, 'Désinstallation en cours'), label, bar);
+      body.replaceChildren(h('div', { class: 'removing removing--multi', 'aria-busy': 'true' },
+        h('span', { class: 'removing-mark', 'aria-hidden': 'true' }, h('span', { class: 'removing-star' })),
+        h('h2', { class: 'removing-title' }, 'Désinstallation en cours'), label, bar));
       const total = { removed: [], failed: [], freed: 0 };
       for (const [i, p] of plans.entries()) {
         label.textContent = `${p.app.name} (${i + 1} sur ${plans.length})`;

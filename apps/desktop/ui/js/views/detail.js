@@ -6,7 +6,7 @@ import { KIND_LABELS, KIND_ORDER } from '../tools.js';
 import { formatSize, formatCount, basename } from '../format.js';
 import { h, button, appIcon, spinner, svgIcon, pill, toast } from '../ui.js';
 import { checklist, groupBy } from '../components/checklist.js';
-import { confirmRemoval, resultView } from '../flows.js';
+import { confirmRemoval, resultView, progressView, atLeast } from '../flows.js';
 
 export const isTrashed = (path) => /\/\.Trash\//.test(path);
 
@@ -119,16 +119,21 @@ export function mountDetail(el, path, { embedded = false } = {}) {
         actionLabel: trashed ? 'Supprimer les restes' : 'Désinstaller',
       });
       if (!mode) return;
-      root.classList.add('is-busy');
-      foot.replaceChildren(h('span', { class: 'foot-summary' }, spinner(), h('span', null, trashed ? 'Suppression des restes…' : `Désinstallation de ${app.name}…`)));
+      const prog = progressView({
+        title: trashed ? `Suppression des restes de ${app.name}` : `Désinstallation de ${app.name}`,
+        count: sel.length + (trashed ? 0 : 1), size: total,
+      });
+      el.replaceChildren(h('div', { class: 'detail detail--progress' }, prog.el));
+      await prog.ready;
       let report;
       try {
-        report = trashed
-          ? await api.removeItems(app.name, sel.map((l) => l.path), mode)
-          : await api.uninstall({ appPath: app.path, name: app.name, bundleId: app.bundleId, leftovers: sel.map((l) => l.path), mode });
+        report = await atLeast(() => (trashed
+          ? api.removeItems(app.name, sel.map((l) => l.path), mode)
+          : api.uninstall({ appPath: app.path, name: app.name, bundleId: app.bundleId, leftovers: sel.map((l) => l.path), mode })));
       } catch (err) {
         report = { removed: [], failed: [{ path: app.path, reason: String(err), needsAdmin: false }], freed: 0 };
       }
+      prog.stop();
       if (!alive) return;
       emit('apps-changed');
       el.replaceChildren(h('div', { class: 'detail detail--result' }, h('div', { class: 'scroll' }, resultView({

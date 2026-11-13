@@ -524,3 +524,39 @@ html.is-browser .sidebar { background: var(--sidebar-fallback); }
   :root { --sidebar-w: 212px; }
   .split { grid-template-columns: minmax(300px, 340px) minmax(0, 1fr); }
 }
+
+/* ---------- Suppression en cours ---------- */
+.detail--progress { display: grid; place-items: center; height: 100%; padding: 32px; }
+.sheet-body--progress { padding-block: 30px 24px; }
+.removing { display: flex; flex-direction: column; align-items: center; text-align: center; width: min(100%, 380px); margin-inline: auto; animation: fade var(--t-med) var(--ease); }
+.removing--multi { width: 100%; }
+.removing-mark {
+  position: relative; display: grid; place-items: center; width: 72px; height: 72px; margin-bottom: 18px;
+  border-radius: 50%; background: var(--accent-soft, color-mix(in srgb, var(--accent) 12%, transparent));
+  overflow: hidden;
+}
+.removing-mark::after { /* halo qui tourne */
+  content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: conic-gradient(from 0deg, transparent 0 70%, color-mix(in srgb, var(--accent-text) 35%, transparent) 88%, transparent);
+  animation: spin 1.6s linear infinite;
+  -webkit-mask: radial-gradient(circle, transparent 31px, #000 32px); mask: radial-gradient(circle, transparent 31px, #000 32px);
+}
+.removing-star {
+  width: 40px; height: 21px; background: var(--accent-text);
+  -webkit-mask: url("../assets/logo.png") center / contain no-repeat; mask: url("../assets/logo.png") center / contain no-repeat;
+  animation: comet 1.6s var(--ease) infinite;
+}
+@keyframes comet {
+  0% { transform: translate(-18px, 10px) scale(.85); opacity: 0; }
+  25%, 70% { transform: translate(0, 0) scale(1); opacity: 1; }
+  100% { transform: translate(16px, -9px) scale(.9); opacity: 0; }
+}
+.removing-title { font-family: var(--font-serif); font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.removing-sub { margin-top: 6px; color: var(--ink-2); }
+.removing .progress-bar { width: 100%; margin: 18px 0 10px; }
+.removing-hint { font-size: var(--fs-xs); color: var(--ink-3); }
+.progress-bar.is-indeterminate span { width: 32% !important; animation: indeterminate 1.15s var(--ease) infinite; }
+@keyframes indeterminate { from { transform: translateX(-110%); } to { transform: translateX(330%); } }
+@media (prefers-reduced-motion: reduce) {
+  .removing-star, .removing-mark::after, .progress-bar.is-indeterminate span { animation: none; }
+}

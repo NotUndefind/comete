@@ -7,7 +7,7 @@ import { formatSize, formatCount } from '../format.js';
 import { h, fill, button, spinner, svgIcon, openSheet, toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { checklist, groupBy } from '../components/checklist.js';
-import { confirmRemoval, resultView } from '../flows.js';
+import { confirmRemoval, removeWithProgress } from '../flows.js';
 
 export async function scan(toolId) {
   const t = (state.tools[toolId] = { items: state.tools[toolId]?.items || [], status: 'scanning' });
@@ -126,7 +126,7 @@ export function mountTool(el, { tool: toolId }) {
     const list = items.length ? checklist(groups, {
       onChange: updateFoot,
       showChecks: !isApps,
-      showDates: isLarge || isApps || toolId === 'screenshots' || toolId === 'installationFiles',
+      showDates: isLarge || isApps || toolId === 'installationFiles',
       rowAction: isApps ? (item) => button('Désinstaller…', { size: 'sm', onClick: (e) => { e.stopPropagation(); location.hash = '#/apps/' + encodeURIComponent(item.path); } }) : null,
     }) : null;
 
@@ -160,16 +160,17 @@ export function mountTool(el, { tool: toolId }) {
       total: size, count: sel.length, actionLabel: 'Nettoyer',
     });
     if (!mode) return;
-    let report;
-    try { report = await api.removeItems(tool.title, sel.map((i) => i.path), mode); }
-    catch (err) { toast(`Le nettoyage a échoué : ${err}`, 'red'); return; }
+    const report = await removeWithProgress({
+      title: `Nettoyage : ${tool.title.toLowerCase()}`,
+      count: sel.length, size,
+      task: () => api.removeItems(tool.title, sel.map((i) => i.path), mode),
+      resultTitle: () => `${tool.title} : nettoyage terminé`,
+    });
+    if (!report) return;
     const t = state.tools[toolId];
     const removed = new Set(report.removed);
     t.items = t.items.filter((i) => !removed.has(i.path));
     emit('tools-changed', toolId);
-    await openSheet((close) => h('div', { class: 'sheet-body' }, resultView({
-      title: `${tool.title} : nettoyage terminé`, report, compact: true, onDone: () => close(true),
-    })), { label: 'Résultat du nettoyage' });
   }
 
   function chip(label, onClick, pressed) {

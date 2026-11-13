@@ -118,6 +118,25 @@ fn to_trash(path: &Path) -> Result<(), trash::Error> {
     }
 }
 
+/// Comme `remove_paths`, mais appelle `on_progress(faits, total)` après chaque chemin
+/// (pour afficher une barre de progression).
+pub fn remove_paths_with(
+    paths: &[PathBuf],
+    mode: RemoveMode,
+    home: &Path,
+    mut on_progress: impl FnMut(usize, usize),
+) -> RemoveReport {
+    let mut report = RemoveReport::default();
+    for (i, path) in paths.iter().enumerate() {
+        let r = remove_paths(std::slice::from_ref(path), mode, home);
+        report.removed.extend(r.removed);
+        report.failed.extend(r.failed);
+        report.freed += r.freed;
+        on_progress(i + 1, paths.len());
+    }
+    report
+}
+
 pub fn remove_paths(paths: &[PathBuf], mode: RemoveMode, home: &Path) -> RemoveReport {
     let mut report = RemoveReport::default();
     for path in paths {
@@ -318,5 +337,25 @@ mod tests {
         assert_eq!(r.removed, vec![f.clone()]);
         assert_eq!(r.freed, 5);
         assert!(!f.exists());
+    }
+
+    #[test]
+    fn progress_is_reported_after_each_path() {
+        let d = tempfile::tempdir().unwrap();
+        let home = d.path().join("home");
+        let dir = home.join("Downloads/x");
+        std::fs::create_dir_all(&dir).unwrap();
+        let a = dir.join("a");
+        let b = dir.join("b");
+        std::fs::write(&a, b"1").unwrap();
+        std::fs::write(&b, b"22").unwrap();
+        let mut seen = vec![];
+        let r = remove_paths_with(&[a.clone(), b.clone(), dir.join("missing")], RemoveMode::Permanent, &home, |done, total| {
+            seen.push((done, total))
+        });
+        assert_eq!(seen, vec![(1, 3), (2, 3), (3, 3)]);
+        assert_eq!(r.removed, vec![a, b]);
+        assert_eq!(r.failed.len(), 1);
+        assert_eq!(r.freed, 3);
     }
 }
