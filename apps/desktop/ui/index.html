@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Comète</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/app.css">
+</head>
+<body>
+  <div class="window">
+    <aside class="sidebar" aria-label="Navigation">
+      <div class="titlebar titlebar--sidebar" data-tauri-drag-region></div>
+      <div class="brand" data-tauri-drag-region>
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">Comète</span>
+      </div>
+      <nav id="nav" class="nav"></nav>
+    </aside>
+
+    <main class="content">
+      <div class="titlebar titlebar--content" data-tauri-drag-region></div>
+      <div id="view" class="view" tabindex="-1"></div>
+    </main>
+  </div>
+
+  <div id="drop-overlay" class="drop-overlay" aria-hidden="true">
+    <div class="drop-card">
+      <span class="drop-icon" aria-hidden="true"></span>
+      <p class="drop-title">Déposez l'app ici</p>
+      <p class="drop-sub">Comète cherchera tous les fichiers qu'elle a laissés.</p>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
