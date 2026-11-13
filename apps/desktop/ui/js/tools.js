@@ -7,10 +7,7 @@ export const TOOLS = [
   { id: 'logs', title: 'Journaux', desc: () => "Les journaux d'activité et les rapports de plantage des apps.", empty: 'Aucun journal à nettoyer.' },
   { id: 'browsers', title: 'Navigateurs', desc: () => "Le cache et les données de navigation de Safari, Chrome et Firefox. L'historique n'est pas coché par défaut.", empty: 'Rien à nettoyer dans vos navigateurs.' },
   { id: 'installationFiles', title: "Fichiers d'installation", desc: () => 'Les images disque (.dmg) et paquets (.pkg) qui ont déjà servi.', empty: "Aucun fichier d'installation trouvé." },
-  { id: 'mailDownloads', title: 'Pièces jointes Mail', desc: () => 'Les copies des pièces jointes que Mail garde quand vous les ouvrez. Les e-mails ne sont pas touchés.', empty: 'Aucune pièce jointe enregistrée.' },
-  { id: 'screenshots', title: "Captures d'écran", desc: () => "Les captures et enregistrements d'écran qui s'accumulent sur le Bureau.", empty: "Aucune capture d'écran trouvée." },
   { id: 'unwantedFiles', title: 'Fichiers volumineux', desc: (s) => `Les fichiers de plus de ${Math.round(s.largeFileBytes / 1048576)} Mo dans votre dossier personnel. Rien n'est coché par défaut.`, empty: 'Aucun fichier volumineux trouvé.' },
-  { id: 'xcodeJunk', title: 'Déchets Xcode', desc: () => 'DerivedData, anciennes archives, symboles d’appareils et caches des simulateurs.', empty: 'Aucun déchet Xcode. Bien rangé.' },
 ];
 
 export const toolById = (id) => TOOLS.find((t) => t.id === id);

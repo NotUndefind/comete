@@ -27,10 +27,7 @@ pub fn scan(tool: Tool, ctx: &ScanContext) -> Vec<ScanItem> {
         Tool::Logs => scan_logs(ctx),
         Tool::Browsers => scan_browsers(ctx),
         Tool::InstallationFiles => scan_installation_files(ctx),
-        Tool::MailDownloads => scan_mail_downloads(ctx),
-        Tool::Screenshots => scan_screenshots(ctx),
         Tool::UnwantedFiles => scan_unwanted_files(ctx),
-        Tool::XcodeJunk => scan_xcode_junk(ctx),
     };
     items.sort_by(|a, b| b.size.cmp(&a.size).then_with(|| a.path.cmp(&b.path)));
     items
@@ -352,69 +349,6 @@ fn scan_installation_files(ctx: &ScanContext) -> Vec<ScanItem> {
     out
 }
 
-// ---------- MailDownloads ----------
-
-fn scan_mail_downloads(ctx: &ScanContext) -> Vec<ScanItem> {
-    let dir = ctx
-        .home
-        .join("Library/Containers/com.apple.mail/Data/Library/Mail Downloads");
-    children(&dir)
-        .into_iter()
-        .filter(|p| !is_hidden(p))
-        .map(|p| {
-            let name = file_name(&p);
-            item(p, name, "Mail", true)
-        })
-        .collect()
-}
-
-// ---------- Screenshots ----------
-
-const CAPTURE_PREFIXES: &[&str] = &[
-    "Screenshot",
-    "Screen Shot",
-    "Capture d’écran",
-    "Capture d'écran",
-    "Bildschirmfoto",
-    "Captura de pantalla",
-];
-const RECORDING_PREFIXES: &[&str] = &[
-    "Screen Recording",
-    "Enregistrement de l’écran",
-    "Enregistrement de l'écran",
-];
-
-fn scan_screenshots(ctx: &ScanContext) -> Vec<ScanItem> {
-    let dirs = [
-        ctx.home.join("Desktop"),
-        ctx.home.join("Pictures/Screenshots"),
-    ];
-    let mut out = Vec::new();
-    for dir in &dirs {
-        for p in children(dir) {
-            if !p.is_file() {
-                continue;
-            }
-            let ext = extension_lower(&p);
-            if !matches!(ext.as_str(), "png" | "jpg" | "jpeg" | "heic" | "mov") {
-                continue;
-            }
-            let name = file_name(&p);
-            let group = if RECORDING_PREFIXES.iter().any(|x| name.starts_with(x)) {
-                "Enregistrements"
-            } else if CAPTURE_PREFIXES.iter().any(|x| name.starts_with(x)) {
-                "Captures"
-            } else {
-                continue;
-            };
-            let mut s = item(p.clone(), name, group, false);
-            s.category = Some(categorize(&p));
-            out.push(s);
-        }
-    }
-    out
-}
-
 // ---------- UnwantedFiles ----------
 
 const LARGE_FILE_DIRS: &[&str] = &[
@@ -473,35 +407,6 @@ fn scan_unwanted_files(ctx: &ScanContext) -> Vec<ScanItem> {
                 selected: false,
                 path: p,
             });
-        }
-    }
-    out
-}
-
-// ---------- XcodeJunk ----------
-
-const XCODE_DIRS: &[&str] = &[
-    "Developer/Xcode/DerivedData",
-    "Developer/Xcode/Archives",
-    "Developer/Xcode/iOS DeviceSupport",
-    "Developer/Xcode/watchOS DeviceSupport",
-    "Developer/Xcode/DocumentationCache",
-    "Developer/CoreSimulator/Caches",
-    "Caches/com.apple.dt.Xcode",
-];
-
-fn scan_xcode_junk(ctx: &ScanContext) -> Vec<ScanItem> {
-    let lib = ctx.home.join("Library");
-    let mut out = Vec::new();
-    for rel in XCODE_DIRS {
-        let dir = lib.join(rel);
-        let group = file_name(&dir);
-        for p in children(&dir) {
-            if is_hidden(&p) {
-                continue;
-            }
-            let name = file_name(&p);
-            out.push(item(p, name, &group, true));
         }
     }
     out
@@ -715,36 +620,6 @@ mod tests {
     }
 
     #[test]
-    fn mail_downloads_direct_entries() {
-        let d = tempfile::tempdir().unwrap();
-        let h = d.path();
-        let base = "Library/Containers/com.apple.mail/Data/Library/Mail Downloads";
-        put(h, &format!("{base}/ABC/file.pdf"), 12);
-        put(h, &format!("{base}/doc.zip"), 3);
-        let items = run(Tool::MailDownloads, h, &[], &Settings::default());
-        assert_eq!(names(&items), ["ABC", "doc.zip"]);
-        assert_eq!(items[0].size, 12);
-    }
-
-    #[test]
-    fn screenshots_by_prefix() {
-        let d = tempfile::tempdir().unwrap();
-        let h = d.path();
-        put(h, "Desktop/Screenshot 2024-01-01 at 10.00.png", 10);
-        put(h, "Desktop/Capture d’écran 2024.png", 11);
-        put(h, "Desktop/Bildschirmfoto 1.jpg", 12);
-        put(h, "Desktop/Screen Recording 2024.mov", 50);
-        put(h, "Pictures/Screenshots/Screen Shot 1.heic", 13);
-        put(h, "Desktop/vacances.png", 10);
-        put(h, "Desktop/Screenshot notes.txt", 10);
-        let items = run(Tool::Screenshots, h, &[], &Settings::default());
-        assert_eq!(items.len(), 5);
-        assert_eq!(items[0].group, "Enregistrements");
-        assert!(items[1..].iter().all(|i| i.group == "Captures"));
-        assert!(items.iter().all(|i| !i.selected));
-    }
-
-    #[test]
     fn unwanted_files_threshold_skips_and_periods() {
         let d = tempfile::tempdir().unwrap();
         let h = d.path();
@@ -771,28 +646,6 @@ mod tests {
     }
 
     #[test]
-    fn xcode_junk_one_line_per_entry() {
-        let d = tempfile::tempdir().unwrap();
-        let h = d.path();
-        put(h, "Library/Developer/Xcode/DerivedData/Proj-abc/x", 40);
-        put(h, "Library/Developer/Xcode/iOS DeviceSupport/17.0/x", 30);
-        put(h, "Library/Developer/CoreSimulator/Caches/dyld/x", 20);
-        put(h, "Library/Caches/com.apple.dt.Xcode/x", 10);
-        let items = run(Tool::XcodeJunk, h, &[], &Settings::default());
-        let groups: Vec<_> = items.iter().map(|i| i.group.as_str()).collect();
-        assert_eq!(
-            groups,
-            [
-                "DerivedData",
-                "iOS DeviceSupport",
-                "Caches",
-                "com.apple.dt.Xcode"
-            ]
-        );
-        assert!(items.iter().all(|i| i.selected));
-    }
-
-    #[test]
     fn missing_home_never_panics() {
         let d = tempfile::tempdir().unwrap();
         let h = d.path().join("nope");
@@ -808,10 +661,7 @@ mod tests {
         Tool::Logs,
         Tool::Browsers,
         Tool::InstallationFiles,
-        Tool::MailDownloads,
-        Tool::Screenshots,
         Tool::UnwantedFiles,
-        Tool::XcodeJunk,
     ];
 
     /// Scan réel du home (lecture seule). `cargo test -p comete-core real_home -- --ignored --nocapture`

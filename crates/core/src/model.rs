@@ -76,10 +76,7 @@ pub enum Tool {
     Logs,
     Browsers,
     InstallationFiles,
-    MailDownloads,
-    Screenshots,
     UnwantedFiles,
-    XcodeJunk,
 }
 
 /// Type de fichier pour l'outil "fichiers indésirables".
