@@ -1,0 +1,17 @@
+[package]
+name = "comete-core"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+plist.workspace = true
+walkdir.workspace = true
+trash.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+sysinfo.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
