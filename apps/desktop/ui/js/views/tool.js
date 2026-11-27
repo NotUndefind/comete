@@ -29,7 +29,8 @@ export function mountTool(el, { tool: toolId }) {
   const isLarge = toolId === 'unwantedFiles';
   const filters = { category: 'all', period: 'all' };
 
-  const scanBtn = button('Analyser', { variant: 'primary', iconName: 'search', onClick: () => scan(toolId), attrs: { 'data-action': 'scan' } });
+  const scanBtn = h('button', { type: 'button', class: 'icon-btn icon-btn--framed', title: 'Actualiser (⌘R)', 'aria-label': 'Actualiser',
+    'data-action': 'scan', 'data-refresh': '', onClick: () => scan(toolId) }, svgIcon('refresh', 15));
   const header = h('header', { class: 'view-head tool-head', 'data-tauri-drag-region': '' },
     h('span', { class: 'tool-glyph', html: icon(toolId, 20), 'aria-hidden': 'true' }),
     h('div', { class: 'view-head-text' },
@@ -59,15 +60,14 @@ export function mountTool(el, { tool: toolId }) {
     const t = state.tools[toolId];
     const status = t?.status || 'idle';
     scanBtn.disabled = status === 'scanning';
-    scanBtn.querySelector('span:last-child').textContent = status === 'done' ? 'Analyser à nouveau' : 'Analyser';
-    scanBtn.className = `btn btn--${status === 'done' ? 'secondary' : 'primary'}`;
+    scanBtn.classList.toggle('is-spinning', status === 'scanning');
 
     if (status === 'idle') {
       foot.hidden = true;
       body.replaceChildren(h('div', { class: 'empty empty--tool' },
         h('span', { class: 'empty-glyph', html: icon(toolId, 28), 'aria-hidden': 'true' }),
         h('p', { class: 'empty-title' }, 'Pas encore analysé'),
-        h('p', { class: 'empty-sub' }, 'Lancez l’analyse : rien n’est supprimé sans votre confirmation.')));
+        h('p', { class: 'empty-sub' }, 'Rien n’est supprimé sans votre confirmation.')));
       return;
     }
     if (status === 'scanning') {
@@ -180,6 +180,8 @@ export function mountTool(el, { tool: toolId }) {
     return h('button', { type: 'button', class: 'chip', role: 'radio', 'aria-checked': String(checked), onClick }, label);
   }
 
-  render();
+  // Analyse lancée dès l'ouverture de la section (si pas déjà faite ou en cours).
+  if (!state.tools[toolId]) scan(toolId);
+  else render();
   return { destroy() { off(); } };
 }

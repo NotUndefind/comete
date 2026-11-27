@@ -43,7 +43,7 @@ export function mountApps(el, params) {
 
   // ----- En-tête -----
   const subtitle = h('p', { class: 'view-sub' });
-  const refreshBtn = h('button', { type: 'button', class: 'icon-btn', title: 'Actualiser la liste', 'aria-label': 'Actualiser la liste',
+  const refreshBtn = h('button', { type: 'button', class: 'icon-btn icon-btn--framed', title: 'Actualiser la liste (⌘R)', 'data-refresh': '', 'aria-label': 'Actualiser la liste',
     onClick: async () => { refreshBtn.classList.add('is-spinning'); await loadApps(); refreshBtn.classList.remove('is-spinning'); } },
     svgIcon('refresh', 15));
   const header = h('header', { class: 'view-head', 'data-tauri-drag-region': '' },

@@ -78,6 +78,12 @@ document.addEventListener('keydown', (e) => {
     if (!current.instance?.focusSearch) { location.hash = '#/apps'; requestAnimationFrame(() => current.instance?.focusSearch?.()); }
     else current.instance.focusSearch();
   }
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r') {
+    // Pas de rechargement de la page : on actualise la vue courante.
+    e.preventDefault();
+    const btn = document.querySelector('[data-refresh]');
+    if (btn && !btn.disabled && !document.querySelector('dialog[open]')) btn.click();
+  }
   if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); location.hash = '#/settings'; }
 });
 

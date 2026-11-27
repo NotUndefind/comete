@@ -109,6 +109,9 @@ html.is-browser .sidebar { background: var(--sidebar-fallback); }
   transition: background var(--t-fast), color var(--t-fast), opacity var(--t-fast);
 }
 .icon-btn:hover { background: var(--surface-2); color: var(--ink); }
+.icon-btn--framed { border: 1px solid var(--line); color: var(--ink); }
+.icon-btn--framed:hover { border-color: var(--line-strong); }
+.icon-btn:disabled { cursor: default; }
 .icon-btn.is-spinning svg { animation: spin .8s linear infinite; }
 
 .cb {

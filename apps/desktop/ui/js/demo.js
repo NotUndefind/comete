@@ -29,7 +29,6 @@ export async function run(demo) {
   }
   if (name === 'scan' || name === 'clean') {
     location.hash = '#/tool/' + arg;
-    (await waitFor('[data-action="scan"]')).click();
     if (name === 'clean') { (await waitFor('[data-action="clean"]', 6000)).click(); }
   }
   if (name === 'drop') {

@@ -70,7 +70,7 @@ export function mountStorage(el) {
   const open = new Set();
   if (isMock) { const o = new URLSearchParams(location.search).get('open'); if (o) o.split(',').forEach((x) => open.add(x)); }
 
-  const refreshBtn = button('Actualiser', { iconName: 'refresh', onClick: () => start() });
+  const refreshBtn = button('Actualiser', { iconName: 'refresh', attrs: { 'data-refresh': '', title: 'Actualiser (⌘R)' }, onClick: () => start() });
   const sub = h('p', { class: 'view-sub' }, ' ');
   const hero = h('div', { class: 'st-hero' });
   const status = h('p', { class: 'st-status', role: 'status' });
