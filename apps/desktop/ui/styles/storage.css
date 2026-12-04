@@ -1,4 +1,4 @@
-/* Comète — vue Stockage. Palette catégorielle validée (ΔE daltonisme ≥ 8, bandes de luminosité clair/sombre). */
+/* Void — vue Stockage. Palette catégorielle validée (ΔE daltonisme ≥ 8, bandes de luminosité clair/sombre). */
 
 :root {
   --st-1: #1f6aa5; --st-2: #e0832e; --st-3: #2b9a76; --st-4: #8d5fc9;
@@ -23,9 +23,9 @@
 
 /* ---------- Chiffre ---------- */
 .st-hero { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 10px; min-height: 52px; margin: 2px 0 18px; }
-.st-free { font-family: var(--font-serif); font-size: var(--fs-display); font-weight: 600; letter-spacing: -.025em; line-height: 1.1; }
+.st-free { font-family: var(--font-display); font-size: var(--fs-display); font-weight: 600; letter-spacing: -.025em; line-height: 1.1; }
 .st-free-unit { font-size: 24px; letter-spacing: -.01em; color: var(--ink-2); }
-.st-free-label { font-family: var(--font-serif); font-size: 24px; color: var(--ink-2); }
+.st-free-label { font-family: var(--font-display); font-size: 24px; color: var(--ink-2); }
 .st-of { margin-left: 6px; font-size: var(--fs-lg); color: var(--ink-3); }
 .st-unavail { color: var(--ink-2); font-size: var(--fs-lg); }
 .st-status { display: flex; align-items: center; gap: 8px; color: var(--ink-3); font-size: var(--fs-sm); margin: -8px 0 12px; min-height: 16px; }
