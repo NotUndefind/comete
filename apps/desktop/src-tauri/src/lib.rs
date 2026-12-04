@@ -1,7 +1,8 @@
-//! Application Tauri de Comète.
+//! Application Tauri de Void.
 
 mod commands;
 mod icons;
+mod migrate;
 mod paths;
 mod pending;
 mod watcher_agent;
@@ -43,6 +44,7 @@ pub fn run() {
     tauri::Builder::default()
         .manage(commands::AppState::default())
         .setup(|app| {
+            migrate::run(&paths::home());
             watch_pending(app.handle().clone());
             Ok(())
         })
@@ -71,5 +73,5 @@ pub fn run() {
             commands::storage_measure,
         ])
         .run(tauri::generate_context!())
-        .expect("erreur au lancement de Comète");
+        .expect("erreur au lancement de Void");
 }

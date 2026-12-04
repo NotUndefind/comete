@@ -356,46 +356,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "comete"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "comete-core",
- "notify",
- "plist",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
- "tempfile",
-]
-
-[[package]]
-name = "comete-core"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "plist",
- "serde",
- "serde_json",
- "sysinfo",
- "tempfile",
- "thiserror 2.0.21",
- "trash",
- "walkdir",
-]
-
-[[package]]
-name = "comete-watcher"
-version = "0.1.0"
-dependencies = [
- "notify",
- "plist",
- "serde_json",
- "tempfile",
-]
-
-[[package]]
 name = "cookie"
 version = "0.18.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4022,6 +3982,46 @@ name = "version_check"
 version = "0.9.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
+
+[[package]]
+name = "void"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "notify",
+ "plist",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+ "void-core",
+]
+
+[[package]]
+name = "void-core"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "plist",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tempfile",
+ "thiserror 2.0.21",
+ "trash",
+ "walkdir",
+]
+
+[[package]]
+name = "void-watcher"
+version = "0.1.0"
+dependencies = [
+ "notify",
+ "plist",
+ "serde_json",
+ "tempfile",
+]
 
 [[package]]
 name = "vswhom"

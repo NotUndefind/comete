@@ -18,7 +18,7 @@ chrono = { version = "0.4", features = ["serde"] }
 tempfile = "3"
 sysinfo = "0.33"
 notify = "8"
-comete-core = { path = "crates/core" }
+void-core = { path = "crates/core" }
 
 [profile.release]
 lto = true

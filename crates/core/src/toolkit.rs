@@ -664,7 +664,7 @@ mod tests {
         Tool::UnwantedFiles,
     ];
 
-    /// Scan réel du home (lecture seule). `cargo test -p comete-core real_home -- --ignored --nocapture`
+    /// Scan réel du home (lecture seule). `cargo test -p void-core real_home -- --ignored --nocapture`
     #[test]
     #[ignore]
     fn real_home_scan() {

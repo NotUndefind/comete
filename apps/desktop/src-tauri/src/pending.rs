@@ -12,7 +12,7 @@ pub struct Trashed {
 
 /// Lit puis supprime toutes les entrées en attente (ordre chronologique).
 pub fn drain(dir: &Path) -> Vec<Trashed> {
-    let mut files: Vec<_> = comete_core::fsutil::children(dir)
+    let mut files: Vec<_> = void_core::fsutil::children(dir)
         .into_iter()
         .filter(|p| p.extension().is_some_and(|e| e == "json"))
         .collect();
@@ -39,7 +39,7 @@ mod tests {
         std::fs::write(d.path().join("bad.json"), "nope").unwrap();
         let got = drain(d.path());
         assert_eq!(got.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), ["A", "B"]);
-        assert!(comete_core::fsutil::children(d.path()).is_empty());
+        assert!(void_core::fsutil::children(d.path()).is_empty());
     }
 
     #[test]

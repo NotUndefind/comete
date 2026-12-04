@@ -236,8 +236,8 @@ const STORAGE = [
     ['Capture-bureau.mov', 'Movies', 286e6], ['Pochette.psd', 'Pictures', 142e6]] },
   { id: 'developer', label: 'Développement', paths: [`${HOME}/Library/Developer`, `${HOME}/dev`], size: 38.5e9, count: 92310, top: [
     ['DerivedData', 'Library/Developer/Xcode', 14.2e9], ['iOS 18.0', 'Library/Developer/Xcode/iOS DeviceSupport', 4.3e9], ['iOS 17.5', 'Library/Developer/Xcode/iOS DeviceSupport', 4.1e9],
-    ['Archives', 'Library/Developer/Xcode', 3.4e9], ['CoreSimulator', 'Library/Developer', 2.7e9], ['node_modules', 'dev/comete-web', 1.6e9],
-    ['target', 'dev/comete', 1.2e9], ['.venv', 'dev/ml-notes', 880e6]] },
+    ['Archives', 'Library/Developer/Xcode', 3.4e9], ['CoreSimulator', 'Library/Developer', 2.7e9], ['node_modules', 'dev/void-web', 1.6e9],
+    ['target', 'dev/void', 1.2e9], ['.venv', 'dev/ml-notes', 880e6]] },
   { id: 'caches', label: 'Caches', paths: [`${HOME}/Library/Caches`], size: 14.8e9, count: 1894, top: [
     ['Homebrew', 'Library/Caches', 2.1e9], ['Spotify', 'Library/Caches', 1.42e9], ['npm', 'Library/Caches', 1.06e9],
     ['Google', 'Library/Caches', 820e6], ['pip', 'Library/Caches', 512e6], ['Slack', 'Library/Caches', 264e6],
@@ -320,4 +320,4 @@ export async function listen(event, handler) {
 export function emit(event, payload) {
   listeners.get(event)?.forEach((h) => h({ event, payload }));
 }
-window.__cometeMock = { emit };
+window.__voidMock = { emit };

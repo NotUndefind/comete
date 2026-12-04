@@ -1,5 +1,5 @@
-//! Comète Watcher : surveille ~/.Trash en arrière-plan. Quand une app y arrive,
-//! dépose `{path, name}` dans la boîte aux lettres et ouvre Comète.
+//! Void Watcher : surveille ~/.Trash en arrière-plan. Quand une app y arrive,
+//! dépose `{path, name}` dans la boîte aux lettres et ouvre Void.
 
 use notify::{RecursiveMode, Watcher};
 use std::collections::HashSet;
@@ -7,14 +7,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-const APP_BUNDLE_ID: &str = "com.julesbourin.comete";
+const APP_BUNDLE_ID: &str = "com.julesbourin.void";
 
 fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"))
 }
 
 fn pending_dir(home: &Path) -> PathBuf {
-    home.join("Library/Application Support/Comete/pending")
+    home.join("Library/Application Support/Void/pending")
 }
 
 /// Une app mise à la corbeille = un `.app` directement dans ~/.Trash.

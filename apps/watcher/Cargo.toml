@@ -1,5 +1,5 @@
 [package]
-name = "comete-watcher"
+name = "void-watcher"
 version.workspace = true
 edition.workspace = true
 

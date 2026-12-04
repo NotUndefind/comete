@@ -331,7 +331,7 @@ mod tests {
     #[ignore]
     fn trash_mode_moves_to_trash() {
         let d = tempfile::tempdir().unwrap();
-        let f = d.path().join("comete-trash-test.txt");
+        let f = d.path().join("void-trash-test.txt");
         fs::write(&f, b"hello").unwrap();
         let r = remove_paths(std::slice::from_ref(&f), RemoveMode::Trash, &d.path().join("home"));
         assert_eq!(r.removed, vec![f.clone()]);

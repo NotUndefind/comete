@@ -1,7 +1,7 @@
 //! Commandes Tauri exposées à l'interface (voir docs/contract.md).
 
 use crate::{icons, paths, pending, watcher_agent};
-use comete_core::{
+use void_core::{
     apps, history, leftovers, process, remove, settings, storage, toolkit, App, HistoryEntry, Leftover,
     RemoveMode, RemoveReport, ScanItem, Settings, Tool,
 };
@@ -47,7 +47,7 @@ fn scan_apps() -> Vec<App> {
     let s = current_settings();
     let roots = apps::app_roots(&home, &s);
     let mut list = apps::list_apps(&roots, &home, &s);
-    // On ne propose jamais de désinstaller Comète elle-même.
+    // On ne propose jamais de désinstaller Void lui-même.
     list.retain(|a| a.bundle_id.as_deref() != Some(paths::BUNDLE_ID));
     par_each(&mut list, apps::enrich_last_used);
     list
@@ -164,7 +164,7 @@ pub async fn uninstall(
         let report = remove_with_progress(&app, &targets, mode, &home);
         log_history(name, bundle_id, mode, &report);
         done_feedback(&report);
-        // Réglage "Quitter Comète après une désinstallation complète".
+        // Réglage "Quitter Void après une désinstallation complète".
         if report.failed.is_empty() && !report.removed.is_empty() && current_settings().quit_after_removal {
             std::thread::spawn(move || {
                 std::thread::sleep(std::time::Duration::from_millis(2500));

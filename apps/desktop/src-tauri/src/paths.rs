@@ -1,16 +1,16 @@
-//! Emplacements des fichiers de Comète.
+//! Emplacements des fichiers de Void.
 
 use std::path::{Path, PathBuf};
 
-pub const BUNDLE_ID: &str = "com.julesbourin.comete";
+pub const BUNDLE_ID: &str = "com.julesbourin.void";
 
 pub fn home() -> PathBuf {
     std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"))
 }
 
-/// ~/Library/Application Support/Comete
+/// ~/Library/Application Support/Void
 pub fn data_dir(home: &Path) -> PathBuf {
-    home.join("Library/Application Support/Comete")
+    home.join("Library/Application Support/Void")
 }
 
 pub fn settings_file(home: &Path) -> PathBuf {

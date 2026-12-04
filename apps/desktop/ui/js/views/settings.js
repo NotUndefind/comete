@@ -97,10 +97,10 @@ export function mountSettings(el) {
           toggle('includeUtilities', 'Utilitaires', 'Inclure les apps du dossier Utilitaires.', { reloadApps: true })),
         group('Suppression',
           segmented('removeMode', 'Mode par défaut', 'Vous pourrez toujours changer au moment de confirmer.', [['trash', 'Corbeille'], ['permanent', 'Définitif']]),
-          toggle('quitAfterRemoval', 'Quitter Comète après une désinstallation', null),
+          toggle('quitAfterRemoval', 'Quitter Void après une désinstallation', null),
           toggle('sounds', 'Sons', 'Jouer un son quand une suppression est terminée.')),
         group('Surveillance',
-          toggle('watcher', 'Surveiller la corbeille', 'Quand vous mettez une app à la corbeille dans le Finder, Comète propose de supprimer ses restes.', {
+          toggle('watcher', 'Surveiller la corbeille', 'Quand vous mettez une app à la corbeille dans le Finder, Void propose de supprimer ses restes.', {
             onToggle: async (input) => {
               input.disabled = true;
               try {

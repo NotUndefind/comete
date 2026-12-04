@@ -10,7 +10,7 @@ use std::process::Command;
 pub fn cache_name(icon: &Path) -> String {
     let mut h = DefaultHasher::new();
     icon.hash(&mut h);
-    comete_core::fsutil::modified_secs(icon).hash(&mut h);
+    void_core::fsutil::modified_secs(icon).hash(&mut h);
     format!("{:016x}.png", h.finish())
 }
 

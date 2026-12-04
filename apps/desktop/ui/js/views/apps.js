@@ -68,7 +68,7 @@ export function mountApps(el, params) {
       h('div', { class: 'card-fda-body' },
         h('h2', { class: 'card-fda-title', id: 'fda-title' }, 'Autorisez l’accès complet au disque'),
         h('p', null, 'Sans lui, macOS cache une partie des fichiers laissés par vos apps et les restes trouvés seront incomplets.'),
-        h('p', { class: 'card-fda-steps' }, 'Réglages › Confidentialité et sécurité › Accès complet au disque, puis activez Comète.'),
+        h('p', { class: 'card-fda-steps' }, 'Réglages › Confidentialité et sécurité › Accès complet au disque, puis activez Void.'),
         h('div', { class: 'card-fda-actions' },
           button('Ouvrir les Réglages', { variant: 'primary', onClick: () => api.openDiskAccessSettings() }), recheck))));
   }
@@ -246,7 +246,7 @@ export function mountApps(el, params) {
       detailPane.replaceChildren(h('div', { class: 'detail-empty' },
         h('span', { class: 'detail-empty-mark', 'aria-hidden': 'true' }),
         h('p', { class: 'detail-empty-title' }, 'Choisissez une app'),
-        h('p', { class: 'detail-empty-sub' }, 'Comète affichera la place qu’elle occupe et tous les fichiers qu’elle a laissés sur votre Mac.')));
+        h('p', { class: 'detail-empty-sub' }, 'Void affichera la place qu’elle occupe et tous les fichiers qu’elle a laissés sur votre Mac.')));
       return;
     }
     detail = mountDetail(detailPane, path, { embedded: true });

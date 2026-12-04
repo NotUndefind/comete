@@ -1,19 +1,19 @@
 //! Test de bout en bout sur le VRAI disque, avec une app factice créée pour l'occasion.
-//! Lancer : cargo test -p comete-core --test e2e_real_disk -- --ignored --nocapture
+//! Lancer : cargo test -p void-core --test e2e_real_disk -- --ignored --nocapture
 
-use comete_core::{apps, history, leftovers, remove, LeftoverKind, RemoveMode, Settings};
+use void_core::{apps, history, leftovers, remove, LeftoverKind, RemoveMode, Settings};
 use std::fs;
 use std::path::{Path, PathBuf};
 
-const BUNDLE: &str = "com.julesbourin.cometetest";
+const BUNDLE: &str = "com.julesbourin.voidtest";
 
 fn write_plist(app: &Path) {
     let mut d = plist::Dictionary::new();
-    d.insert("CFBundleName".into(), "CometeTest".into());
+    d.insert("CFBundleName".into(), "VoidTest".into());
     d.insert("CFBundleIdentifier".into(), BUNDLE.into());
     d.insert("CFBundleShortVersionString".into(), "1.0".into());
     fs::create_dir_all(app.join("Contents/MacOS")).unwrap();
-    fs::write(app.join("Contents/MacOS/CometeTest"), b"#!/bin/sh\n").unwrap();
+    fs::write(app.join("Contents/MacOS/VoidTest"), b"#!/bin/sh\n").unwrap();
     plist::Value::Dictionary(d).to_file_xml(app.join("Contents/Info.plist")).unwrap();
 }
 
@@ -21,10 +21,10 @@ fn write_plist(app: &Path) {
 #[ignore]
 fn uninstall_fake_app_end_to_end() {
     let home = PathBuf::from(std::env::var("HOME").unwrap());
-    let app = home.join("Applications/CometeTest.app");
+    let app = home.join("Applications/VoidTest.app");
     let fakes = [
         home.join("Library/Caches").join(BUNDLE),
-        home.join("Library/Application Support/CometeTest"),
+        home.join("Library/Application Support/VoidTest"),
         home.join("Library/Preferences").join(format!("{BUNDLE}.plist")),
         home.join("Library/Saved Application State").join(format!("{BUNDLE}.savedState")),
     ];
@@ -64,13 +64,13 @@ fn uninstall_fake_app_end_to_end() {
     assert!(fakes.iter().all(|f| !f.exists()));
 
     // 4. Historique dans un fichier temporaire
-    let hist = std::env::temp_dir().join("comete-e2e-history.json");
+    let hist = std::env::temp_dir().join("void-e2e-history.json");
     let _ = fs::remove_file(&hist);
     history::append(
         &hist,
-        comete_core::HistoryEntry {
+        void_core::HistoryEntry {
             date: 0,
-            title: "CometeTest".into(),
+            title: "VoidTest".into(),
             bundle_id: Some(BUNDLE.into()),
             mode: RemoveMode::Trash,
             paths: report.removed.clone(),

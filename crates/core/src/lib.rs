@@ -1,4 +1,4 @@
-//! Comète — cœur métier : inventaire des apps, fichiers restants,
+//! Void — cœur métier : inventaire des apps, fichiers restants,
 //! outils de nettoyage, suppression et historique.
 //!
 //! Toutes les fonctions qui touchent le disque prennent des racines

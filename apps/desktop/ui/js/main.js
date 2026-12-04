@@ -59,7 +59,7 @@ function route() {
     case 'settings': instance = mountSettings(viewEl); break;
   }
   current = { key, instance };
-  document.title = `Comète`;
+  document.title = `Void`;
 }
 
 function mountDetailView(path) {

@@ -39,7 +39,7 @@ export function progressView({ title, count, size }) {
     h('h2', { class: 'removing-title' }, title),
     h('p', { class: 'removing-sub' }, size ? h('span', { class: 'num' }, formatSize(size)) : null, size && count ? ' · ' : null, counter),
     bar,
-    h('p', { class: 'removing-hint' }, 'Ne quittez pas Comète pendant la suppression.'));
+    h('p', { class: 'removing-hint' }, 'Ne quittez pas Void pendant la suppression.'));
   let unlisten = null;
   const ready = listen('remove-progress', ({ payload }) => {
     const { done = 0, total = count } = payload || {};

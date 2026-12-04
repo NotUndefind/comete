@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="apps/desktop/src-tauri/icons/128x128@2x.png" width="128" alt="Icône de Comète">
+  <img src="apps/desktop/src-tauri/icons/128x128@2x.png" width="128" alt="Icône de Void">
 </p>
 
-<h1 align="center">Comète</h1>
+<h1 align="center">Void</h1>
 
 <p align="center">
   Désinstalleur et nettoyeur pour macOS, écrit en Rust.<br>
@@ -16,11 +16,11 @@
 ## Fonctionnalités
 
 - **Désinstallation complète** : l'app et ses fichiers restants (Application Support, caches, préférences, conteneurs, journaux, agents de lancement, reçus…), classés par type.
-- **Détection des apps ouvertes** : Comète propose de les quitter avant de les supprimer.
+- **Détection des apps ouvertes** : Void propose de les quitter avant de les supprimer.
 - **Corbeille ou suppression définitive**, au choix à chaque fois.
 - **Droits administrateur** : les fichiers système (`/Library`…) sont repérés et supprimés avec ton mot de passe.
 - **Glisser-déposer** d'un `.app` pour le désinstaller.
-- **Watcher** : quand tu mets une app à la corbeille dans le Finder, Comète s'ouvre et propose de supprimer ses restes.
+- **Watcher** : quand tu mets une app à la corbeille dans le Finder, Void s'ouvre et propose de supprimer ses restes.
 - **Stockage** : la place occupée sur le disque, catégorie par catégorie (Applications, Documents, Téléchargements, données des apps, caches…), avec les plus gros éléments de chacune.
 - **ToolKit**, 7 outils de nettoyage :
 
@@ -58,7 +58,7 @@
 
 ## Installation
 
-1. Télécharge le `.dmg`, ouvre-le et glisse **Comète** dans Applications.
+1. Télécharge le `.dmg`, ouvre-le et glisse **Void** dans Applications.
 2. L'app n'est pas signée : la première fois, fais **clic droit → Ouvrir**.
 3. Donne-lui l'**Accès complet au disque** (Réglages Système → Confidentialité et sécurité). Sans cet accès, macOS cache une partie des fichiers restants.
 
@@ -68,8 +68,8 @@ Il faut Rust (stable), Node.js et les outils en ligne de commande de Xcode.
 
 ```bash
 ./script/build.sh
-# → target/release/bundle/macos/Comète.app
-# → target/release/bundle/dmg/Comète_<version>_aarch64.dmg
+# → target/release/bundle/macos/Void.app
+# → target/release/bundle/dmg/Void_<version>_aarch64.dmg
 ```
 
 En développement :
@@ -83,7 +83,7 @@ cd apps/desktop && npm install && npx tauri dev
 ```bash
 cargo test --workspace
 # Test de bout en bout sur le vrai disque, avec une fausse app créée pour l'occasion :
-cargo test -p comete-core --test e2e_real_disk -- --ignored --nocapture
+cargo test -p void-core --test e2e_real_disk -- --ignored --nocapture
 ```
 
 ## Structure

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-pub const LABEL: &str = "com.julesbourin.comete.watcher";
+pub const LABEL: &str = "com.julesbourin.void.watcher";
 
 pub fn plist_path(home: &Path) -> PathBuf {
     home.join("Library/LaunchAgents").join(format!("{LABEL}.plist"))
@@ -37,7 +37,7 @@ fn xml_escape(s: &str) -> String {
 /// Le Watcher est livré à côté de l'exécutable principal (Contents/MacOS).
 pub fn watcher_binary() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?;
-    let bin = exe.parent()?.join("comete-watcher");
+    let bin = exe.parent()?.join("void-watcher");
     bin.exists().then_some(bin)
 }
 
@@ -61,7 +61,7 @@ pub fn set_enabled(home: &Path, enabled: bool) -> Result<bool, String> {
     }
     let bin = watcher_binary().ok_or("Watcher introuvable dans l'app (lancer la version compilée)")?;
     std::fs::create_dir_all(plist.parent().unwrap()).map_err(|e| e.to_string())?;
-    let log = home.join("Library/Logs/Comete/watcher.log");
+    let log = home.join("Library/Logs/Void/watcher.log");
     if let Some(dir) = log.parent() {
         let _ = std::fs::create_dir_all(dir);
     }
@@ -83,10 +83,10 @@ mod tests {
     #[test]
     fn plist_contains_label_and_escaped_binary() {
         let p = plist_content(
-            Path::new("/Applications/A&B.app/Contents/MacOS/comete-watcher"),
-            Path::new("/Users/x/Library/Logs/Comete/watcher.log"),
+            Path::new("/Applications/A&B.app/Contents/MacOS/void-watcher"),
+            Path::new("/Users/x/Library/Logs/Void/watcher.log"),
         );
-        assert!(p.contains("<key>StandardErrorPath</key><string>/Users/x/Library/Logs/Comete/watcher.log</string>"));
+        assert!(p.contains("<key>StandardErrorPath</key><string>/Users/x/Library/Logs/Void/watcher.log</string>"));
         assert!(p.contains(LABEL));
         assert!(p.contains("A&amp;B.app"));
         assert!(p.contains("<key>RunAtLoad</key><true/>"));
@@ -97,7 +97,7 @@ mod tests {
     fn plist_path_in_launch_agents() {
         assert_eq!(
             plist_path(Path::new("/Users/x")),
-            PathBuf::from("/Users/x/Library/LaunchAgents/com.julesbourin.comete.watcher.plist")
+            PathBuf::from("/Users/x/Library/LaunchAgents/com.julesbourin.void.watcher.plist")
         );
     }
 }

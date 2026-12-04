@@ -7,7 +7,7 @@ import { h, button, pill, spinner, svgIcon, openSheet, toast } from '../ui.js';
 export function mountHistory(el) {
   let alive = true;
   const clearBtn = button('Vider l’historique', { onClick: clear, attrs: { disabled: true } });
-  const sub = h('p', { class: 'view-sub' }, 'Tout ce que Comète a supprimé pour vous.');
+  const sub = h('p', { class: 'view-sub' }, 'Tout ce que Void a supprimé pour vous.');
   const body = h('div', { class: 'scroll history-body' }, h('div', { class: 'scanning' }, spinner(), h('span', null, 'Chargement…')));
   el.replaceChildren(h('section', { class: 'pane pane--full' },
     h('header', { class: 'view-head', 'data-tauri-drag-region': '' },
@@ -35,7 +35,7 @@ export function mountHistory(el) {
       days.get(k).push(e);
     }
     body.replaceChildren(
-      h('p', { class: 'history-total' }, 'Comète a libéré ', h('span', { class: 'num' }, formatSize(freed)), ` en ${formatCount(entries.length, 'opération')}.`),
+      h('p', { class: 'history-total' }, 'Void a libéré ', h('span', { class: 'num' }, formatSize(freed)), ` en ${formatCount(entries.length, 'opération')}.`),
       ...[...days].map(([label, list]) => h('section', { class: 'history-day', 'aria-label': label },
         h('h2', { class: 'history-day-title' }, label),
         h('ul', { class: 'history-list', role: 'list' }, list.map((e) => h('li', { class: 'history-row' },

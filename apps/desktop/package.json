@@ -1,5 +1,5 @@
 {
-  "name": "comete-desktop",
+  "name": "void-desktop",
   "private": true,
   "scripts": {
     "tauri": "tauri",

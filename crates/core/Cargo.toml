@@ -1,5 +1,5 @@
 [package]
-name = "comete-core"
+name = "void-core"
 version.workspace = true
 edition.workspace = true
 
